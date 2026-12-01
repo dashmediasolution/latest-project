@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import {
     Plane,
@@ -39,7 +38,7 @@ export default function BookingProcess() {
 
                 {/* Left Content */}
                 <div className="max-w-lg">
-                    <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-600">
+                    <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1.5 text-sm font-medium text-primary">
                         <Plane size={17} className="-rotate-12" />
                         Booking Process
                     </div>
@@ -54,17 +53,11 @@ export default function BookingProcess() {
                         Booking your flight is quick and easy.
                     </p>
 
-                    <Link
-                        href="/search-results"
-                        className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#1677FF] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg"
-                    >
-                        Start Now
-                        <ArrowRight size={17} />
-                    </Link>
+               
                 </div>
 
                 {/* Right Steps */}
-                <div className="grid grid-cols-2 gap-6   lg:grid-cols-4 lg:gap-3">
+                <div className="grid grid-cols-2 gap-6 lg:grid-cols-4 lg:gap-3">
                     {steps.map((step, index) => {
                         const Icon = step.icon;
 
@@ -72,9 +65,9 @@ export default function BookingProcess() {
                             <div
                                 key={step.title}
                                 className="relative flex flex-col items-center text-center"
-                             >
+                            >
                                 {/* Icon */}
-                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-[#1677FF]">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/5 text-primary">
                                     <Icon size={23} strokeWidth={2} />
                                 </div>
 
@@ -93,7 +86,7 @@ export default function BookingProcess() {
                                     <ArrowRight
                                         size={21}
                                         strokeWidth={1.8}
-                                        className="absolute -right-3 top-12 hidden -translate-y-1/2 text-[#1677FF] lg:block"
+                                        className="absolute -right-3 top-12 hidden -translate-y-1/2 text-primary lg:block"
                                     />
                                 )}
                             </div>

@@ -1,43 +1,37 @@
+import { Plane } from "lucide-react";
+import FlightSearch from "./ignav/FlightSearchBar";
 
-import { Plane, ShieldCheck, ArrowUpRight } from "lucide-react";
-import FlightSearchBar from "./FlightSearchBar";
 export default function HeroSection() {
     return (
-        <section className="w-full px-4 pt-4 sm:px-6 lg:px-8 relative ">
+        <section className="relative w-full px-4 pt-3 pb-8 sm:px-6 lg:px-8 lg:mb-20">
             <div
-                className="relative mx-auto max-w-[1440px] min-h-[390px]   rounded-[22px] bg-cover bg-center bg-no-repeat sm:min-h-[440px] lg:min-h-[600px]"
+                className="relative mx-auto min-h-[240px] max-w-[1440px] rounded-[22px] bg-cover bg-center bg-no-repeat sm:min-h-[270px] lg:min-h-[300px]"
                 style={{
-                    backgroundImage: "url('/images/hero-image.webp')",
+                    backgroundImage: "url('/images/heroImage001.jpg')",
                 }}
             >
+                <div className="relative z-10 top-10 md:top-20 flex min-h-[240px] flex-col px-5 py-6 sm:min-h-[270px] sm:px-8 sm:py-8 lg:min-h-[300px] lg:px-12">
 
-                {/* Hero Content */}
-                <div className="relative w-full z-10 flex min-h-[390px] flex-col justify-center px-6 py-12 sm:min-h-[440px] sm:px-10 lg:min-h-[480px] lg:px-12">
-
-                    {/* Badge */}
-                    <div className="mb-5 inline-flex w-fit items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-blue-600 shadow-sm">
+                    <div className="mb-3 inline-flex w-fit items-center gap-2 rounded-full border border-white/80 bg-white/90 px-3 py-1.5 text-xs font-medium text-primary shadow-sm">
                         <Plane size={13} />
                         Smart Flight Booking Assistance
                     </div>
 
-                    {/* Heading */}
-                    <h1 className="max-w-[600px] text-[38px] font-medium leading-[1.12] tracking-tight text-black sm:text-5xl lg:text-[58px]">
-                        Your Journey,
-                        <span className="block text-[#0875f9]">
-                            Made Easier.
+                    <h1 className="max-w-[600px] text-[30px] font-medium leading-[1.1] tracking-tight text-black sm:text-4xl lg:text-6xl">
+                       Where would you,
+                        <span className="block text-primary">
+                           like to Fly.
                         </span>
                     </h1>
 
-                    {/* Description */}
-                    <p className="mt-4 max-w-[360px] text-sm leading-relaxed text-slate-700 sm:text-base">
+                    <p className="mt-2 max-w-[360px] text-xs leading-relaxed text-white sm:text-sm">
                         Find the best fares, compare options,
                         and book with confidence.
                     </p>
-                    <div className="relative top-20 z-10 w-full ">
-                        <FlightSearchBar />
-                    </div>
-                   
 
+                    <div className="relative z-10 mt-auto top-16">
+                        <FlightSearch />
+                    </div>
                 </div>
             </div>
         </section>

@@ -1,4 +1,3 @@
-
 import Image from "next/image";
 import {
     Plane,
@@ -15,7 +14,7 @@ const features = [
 export default function WhyChooseUs() {
     return (
         <section className="w-full bg-white px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
-            <div className="mx-auto max-w-[1440px] rounded-[24px] bg-[#e1edff] p-5 sm:p-7 lg:p-6">
+            <div className="mx-auto max-w-[1440px] rounded-[24px] bg-primary/5 p-5 sm:p-7 lg:p-6">
 
                 <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-2 lg:gap-10">
 
@@ -35,18 +34,18 @@ export default function WhyChooseUs() {
                     <div className="flex flex-col items-start px-1 py-2 sm:px-4 lg:px-5">
 
                         {/* Badge */}
-                        <div className="mb-5 flex items-center gap-2 text-sm font-medium text-[#0878ff]">
+                        <div className="mb-5 flex items-center gap-2 text-sm font-medium text-primary">
                             <Plane size={18} />
                             <span>Why Choose Us</span>
                         </div>
 
                         {/* Heading */}
-                        <h2 className="max-w-[550px] text-[28px] font-bold leading-[1.2] tracking-tight text-[#111111] sm:text-3xl lg:text-[34px]">
+                        <h2 className="max-w-[550px] text-[28px] font-bold leading-[1.2] tracking-tight text-slate-950 sm:text-3xl lg:text-[34px]">
                             Independent Help with Flight Bookings
                         </h2>
 
                         {/* Description */}
-                        <p className="mt-2 max-w-[550px] text-base leading-[24px] text-[#526078] sm:text-lg">
+                        <p className="mt-2 max-w-[550px] text-base leading-[24px] text-slate-600 sm:text-lg">
                             Get expert assistance, compare the best fares,
                             and enjoy a hassle-free booking experience.
                         </p>
@@ -58,11 +57,11 @@ export default function WhyChooseUs() {
                                     key={feature}
                                     className="flex items-center gap-2.5"
                                 >
-                                    <span className="flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-full bg-[#0878ff] text-white">
+                                    <span className="flex h-[21px] w-[21px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
                                         <Check size={14} strokeWidth={3} />
                                     </span>
 
-                                    <span className="text-sm font-medium text-[#171717] sm:text-[15px]">
+                                    <span className="text-sm font-medium text-slate-900 sm:text-[15px]">
                                         {feature}
                                     </span>
                                 </div>
@@ -74,4 +73,4 @@ export default function WhyChooseUs() {
             </div>
         </section>
     );
-}
+}   

@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { useState } from "react";
@@ -53,23 +51,23 @@ export default function BeforeYouBook() {
 
                 {/* Left Content */}
                 <div className="flex flex-col items-start">
-                    <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1677ff]">
+                    <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary">
                         <Plane size={15} />
                         FAQ
                     </span>
 
-                    <h2 className="text-3xl font-bold tracking-tight text-[#111827] sm:text-4xl">
+                    <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                         Before You Book
                     </h2>
 
-                    <p className="mt-3 max-w-[400px] text-base leading-[24px] text-[#526078] sm:text-lg">
+                    <p className="mt-3 max-w-[400px] text-base leading-[24px] text-slate-600 sm:text-lg">
                         Find answers to common questions about booking,
                         payments and more.
                     </p>
 
                     <Link
                         href="/contact-us"
-                        className="mt-6 inline-flex items-center gap-3 rounded-full border border-[#1677ff] px-4 py-2.5 text-sm font-semibold text-[#1677ff] transition-all duration-300 hover:bg-[#1677ff] hover:text-white"
+                        className="mt-6 inline-flex items-center gap-3 rounded-full border border-primary px-4 py-2.5 text-sm font-semibold text-primary transition-all duration-300 hover:bg-primary hover:text-primary-foreground"
                     >
                         Contact an agent
                         <ArrowRight size={17} />
@@ -94,11 +92,11 @@ export default function BeforeYouBook() {
                                         aria-expanded={isOpen}
                                         className="flex w-full items-center justify-between gap-4 py-3 text-left"
                                     >
-                                        <span className="text-sm font-medium text-[#171717] sm:text-[15px]">
+                                        <span className="text-sm font-medium text-slate-900 sm:text-[15px]">
                                             {faq.question}
                                         </span>
 
-                                        <span className="flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full bg-[#e5efff] text-[#1677ff] transition-colors">
+                                        <span className="flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors">
                                             {isOpen ? (
                                                 <Minus size={16} />
                                             ) : (
@@ -115,7 +113,7 @@ export default function BeforeYouBook() {
                                         }`}
                                     >
                                         <div className="overflow-hidden">
-                                            <p className="pb-4 pr-5 text-sm leading-6 text-[#64748b]">
+                                            <p className="pb-4 pr-5 text-sm leading-6 text-slate-500">
                                                 {faq.answer}
                                             </p>
                                         </div>
@@ -128,41 +126,35 @@ export default function BeforeYouBook() {
 
                 {/* Right CTA Card */}
                 <div
-                    className="relative flex   flex-col overflow-hidden rounded-[24px] bg-[#0c3976] bg-cover bg-center p-6 sm:min-h-[340px] lg:min-h-[312px]"
+                    className="relative flex flex-col overflow-hidden rounded-[24px] bg-primary bg-cover bg-center p-6 sm:min-h-[340px] lg:min-h-[312px]"
                     style={{
                         backgroundImage: `
                             linear-gradient(
                                 180deg,
-                                rgba(8, 42, 91, 0.45) 0%,
-                                rgba(8, 42, 91, 0.18) 48%,
-                                rgba(8, 42, 91, 0.55) 100%
+                                hsl(var(--primary) / 0.45) 0%,
+                                hsl(var(--primary) / 0.18) 48%,
+                                hsl(var(--primary) / 0.55) 100%
                             ),
                             url('/images/footer-bg.png')
                         `,
                     }}
                 >
                     <div className="relative z-10">
-                        <h3 className="  text-3xl font-bold leading-[34px] tracking-tight text-white">
+                        <h3 className="text-3xl font-bold leading-[34px] tracking-tight text-white">
                             Ready when you are.
                         </h3>
 
-                        <p className="mt-2   text-sm leading-[19px] text-white/95">
+                        <p className="mt-2 text-sm leading-[19px] text-white/95">
                             Start a search now, or
                             contact us for a quote.
                         </p>
 
                         <div className="mt-6 flex flex-col items-start gap-4">
-                            <Link
-                                href="/"
-                                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-xs font-bold text-[#17365f] transition-all hover:bg-blue-50"
-                            >
-                                Search Flights
-                                <ArrowRight size={15} />
-                            </Link>
+                          
 
                             <Link
                                 href="/contact-us"
-                                className="inline-flex items-center rounded-full border border-white/80 px-4 py-2 text-xs font-medium text-white transition-all hover:bg-white hover:text-[#17365f]"
+                                className="inline-flex items-center rounded-full border border-white/80 px-4 py-2 text-xs font-medium text-white transition-all hover:bg-white hover:text-primary"
                             >
                                 Contact an Agent
                             </Link>

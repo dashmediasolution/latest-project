@@ -1,9 +1,9 @@
 
+"use client";
+
 import Link from "next/link";
-import {
-    Plane,
-    ArrowRight,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Plane, ArrowRight } from "lucide-react";
 
 const routes = [
     { from: "DXB", fromCity: "Dubai", to: "LHR", toCity: "London" },
@@ -15,80 +15,108 @@ const routes = [
 ];
 
 export default function PopularRoutes() {
+    const router = useRouter();
+
+   
+const handleRouteSearch = (route: (typeof routes)[number]) => {
+    const departureDate = new Date();
+    departureDate.setDate(departureDate.getDate() + 7);
+
+    const formattedDate = [
+        departureDate.getFullYear(),
+        String(departureDate.getMonth() + 1).padStart(2, "0"),
+        String(departureDate.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    const params = new URLSearchParams({
+        tripType: "oneway",
+        segments: JSON.stringify([
+            {
+                from: route.from,
+                to: route.to,
+                departure: formattedDate,
+            },
+        ]),
+        adults: "1",
+        children: "0",
+        infants: "0",
+        travelClass: "economy",
+        market: "IN",
+    });
+
+    router.push(`/ignav-results?${params.toString()}`);
+};
+
+
     return (
-        <section className="w-full bg-white px-5 py-10 sm:px-8 lg:px-12 lg:py-12">
-            <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 lg:grid-cols-[0.95fr_2fr] lg:gap-10">
+        <section className="w-full bg-white px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
+            <div className="mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-7 lg:grid-cols-[0.85fr_2fr] lg:gap-12">
 
                 {/* Left Content */}
                 <div className="flex flex-col items-start">
-                    <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-[#e5efff] px-3 py-1.5 text-sm font-medium text-[#0878ff]">
-                        <Plane size={17} className="-rotate-45" />
+                    <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#005049]/[0.07] px-3 py-1.5 text-xs font-semibold text-[#005049] sm:text-sm">
+                        <Plane size={15} className="-rotate-45" />
                         Popular Routes
                     </span>
 
-                    <h2 className="text-3xl font-bold tracking-tight text-[#111111] sm:text-4xl">
+                    <h2 className="max-w-md text-2xl font-bold tracking-tight text-slate-950 sm:text-3xl lg:text-4xl">
                         Explore Popular Routes
                     </h2>
 
-                    <p className="mt-2 max-w-[400px] text-base leading-[24px] text-[#526078] sm:text-lg">
-                        Discover the most searched flight routes
-                        for your next adventure.
+                    <p className="mt-2 max-w-[400px] text-sm leading-6 text-slate-600 sm:text-base">
+                        Discover the most searched flight routes for your next adventure.
                     </p>
 
-                    <Link
-                        href="/popular-routes"
-                        className="mt-6 inline-flex items-center gap-3 rounded-full bg-[#0878ff] px-5 py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#0065df] hover:shadow-lg"
-                    >
-                        View All Routes
-                        <ArrowRight size={17} />
-                    </Link>
+                 
                 </div>
 
                 {/* Routes Grid */}
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
                     {routes.map((route) => (
-                        <Link
+                        <button
                             key={`${route.from}-${route.to}`}
-                            href={`/search-results?origin=${route.from}&destination=${route.to}`}
-                            className="group flex min-w-0 items-center justify-between gap-3 rounded-[15px] border border-gray-200 bg-white px-4 py-3 shadow-[0_1px_5px_rgba(0,0,0,0.10)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0878ff]/40 hover:shadow-md sm:px-4"
+                            type="button"
+                            onClick={() => handleRouteSearch(route)}
+                            aria-label={`Search flights from ${route.fromCity} to ${route.toCity}`}
+                            className="group flex w-full min-w-0 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-3.5 text-left shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#005049]/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#005049] sm:gap-3 sm:px-4 sm:py-4"
                         >
                             {/* Departure */}
                             <div className="min-w-0 flex-1">
-                                <h3 className="text-lg font-bold leading-5 text-[#111111]">
+                                <h3 className="text-base font-bold leading-5 text-slate-950 sm:text-lg">
                                     {route.from}
                                 </h3>
-                                <p className="truncate text-sm leading-5 text-[#333333]">
+                                <p className="truncate text-xs text-slate-500 sm:text-sm">
                                     {route.fromCity}
                                 </p>
                             </div>
 
                             {/* Flight Icon */}
-                            <div className="flex shrink-0 items-center justify-center px-1 relative right-6">
-                                <Plane
-                                    size={23}
-                                    strokeWidth={1.8}
-                                    className="rotate-48 fill-[#0878ff] text-[#0878ff] transition-transform duration-300  "
-                                />
+                            <div className="flex shrink-0 items-center justify-center">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#005049]/[0.07] transition-all duration-300 group-hover:bg-[#005049]">
+                                    <Plane
+                                        size={17}
+                                        strokeWidth={1.8}
+                                        className="rotate-45 text-[#005049] transition-colors duration-300 group-hover:text-white"
+                                    />
+                                </div>
                             </div>
 
                             {/* Destination */}
-                            <div className="min-w-0 flex-1 pl-2">
-                                <h3 className="text-lg font-bold leading-5 text-[#111111]">
+                            <div className="min-w-0 flex-1">
+                                <h3 className="text-base font-bold leading-5 text-slate-950 sm:text-lg">
                                     {route.to}
                                 </h3>
-                                <p className="truncate text-sm leading-5 text-[#333333]">
+                                <p className="truncate text-xs text-slate-500 sm:text-sm">
                                     {route.toCity}
                                 </p>
                             </div>
 
                             {/* Arrow */}
-                            <div className="flex h-[23px] w-[23px] shrink-0 items-center justify-center rounded-full bg-[#e5efff] text-[#0878ff] transition-all duration-300 group-hover:bg-[#0878ff] group-hover:text-white">
-                                <ArrowRight size={15} />
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-50 text-slate-500 transition-all duration-300 group-hover:bg-[#005049] group-hover:text-white">
+                                <ArrowRight size={14} />
                             </div>
-                        </Link>
+                        </button>
                     ))}
-
                 </div>
             </div>
         </section>

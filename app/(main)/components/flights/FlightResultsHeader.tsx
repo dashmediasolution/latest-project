@@ -4,11 +4,11 @@ import Link from "next/link";
 
 export default function FlightResultsHeader() {
     return (
-        <section className="bg-[#0648df] px-4 pb-14 pt-5 text-white sm:px-6 lg:px-8">
+        <section className="bg-primary px-4 pb-14 pt-5 text-white sm:px-6 lg:px-8">
             <div className="mx-auto max-w-[1440px]">
                 <Link
                     href="/"
-                    className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-medium text-blue-700 hover:bg-blue-50"
+                    className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[10px] font-medium text-primary hover:bg-blue-50"
                 >
                     <ArrowLeft size={12} />
                     Back to Home
