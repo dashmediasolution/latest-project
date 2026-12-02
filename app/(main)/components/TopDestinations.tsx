@@ -165,18 +165,7 @@ export default function TopDestinations() {
                             From iconic cities to tropical escapes --
                             explore the world with ease.
                         </p>
-
-                        <Link
-                            href="/destinations"
-                            className="group mt-6 inline-flex items-center gap-3 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-lg"
-                        >
-                            Explore Destinations
-
-                            <ArrowRight
-                                size={17}
-                                className="transition-transform duration-300 group-hover:translate-x-1"
-                            />
-                        </Link>
+ 
                     </div>
 
                     {/* Right Carousel */}

@@ -26,16 +26,10 @@ export default function Footer() {
     return (
         <footer
             className="relative isolate w-full overflow-hidden bg-[#005049] text-white"
-            style={{
-                backgroundImage: "url('/images/footer2.png')",
-                backgroundSize: "cover",
-                backgroundPosition: "center 45%",
-                backgroundRepeat: "no-repeat",
-            }}
+            
         >
             {/* Background Overlay */}
-            <div className="absolute inset-0 -z-0 bg-[#005049]/90" />
-
+ 
             <div className="relative z-10 mx-auto max-w-[1440px] px-5 py-8 sm:px-8 lg:px-12 lg:py-10">
  
 
