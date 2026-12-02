@@ -14,6 +14,8 @@ import {
     Minus,
     Check,
     X,
+    Loader2,
+    MapPin,
 } from "lucide-react";
 
 import {
@@ -29,27 +31,59 @@ type TripType = "oneway" | "roundtrip";
 
 type Airport = {
     code: string;
+    name: string;
+    city: string;
+    country: string;
 };
 
 const DEFAULT_FROM: Airport = {
     code: "DEL",
+    name: "Indira Gandhi International Airport",
+    city: "Delhi",
+    country: "India",
 };
 
 const DEFAULT_TO: Airport = {
     code: "DXB",
+    name: "Dubai International Airport",
+    city: "Dubai",
+    country: "United Arab Emirates",
 };
 
 export default function FlightSearchBar() {
     const router = useRouter();
 
+    // Trip details
     const [tripType, setTripType] = useState<TripType>("oneway");
 
+    // Selected airport codes
     const [from, setFrom] = useState(DEFAULT_FROM.code);
     const [to, setTo] = useState(DEFAULT_TO.code);
 
+    // Airport input values
+    const [fromQuery, setFromQuery] = useState(
+        `${DEFAULT_FROM.city} (${DEFAULT_FROM.code})`
+    );
+
+    const [toQuery, setToQuery] = useState(
+        `${DEFAULT_TO.city} (${DEFAULT_TO.code})`
+    );
+
+    // Airport autocomplete
+    const [activeAirport, setActiveAirport] =
+        useState<"from" | "to" | null>(null);
+
+    const [airportSuggestions, setAirportSuggestions] =
+        useState<Airport[]>([]);
+
+    const [airportLoading, setAirportLoading] = useState(false);
+
+    // Dates
     const [departure, setDeparture] = useState("");
     const [returnDate, setReturnDate] = useState("");
+    const [today, setToday] = useState("");
 
+    // Other search options
     const [directFlights, setDirectFlights] = useState(false);
 
     const [adults, setAdults] = useState(1);
@@ -61,16 +95,83 @@ export default function FlightSearchBar() {
     const [travelersOpen, setTravelersOpen] = useState(false);
     const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
-const [today, setToday] = useState("");
+    // Current date
+    useEffect(() => {
+        const currentDate = new Date();
 
-useEffect(() => {
-    const currentDate = new Date();
-    const year = currentDate.getFullYear();
-    const month = String(currentDate.getMonth() + 1).padStart(2, "0");
-    const day = String(currentDate.getDate()).padStart(2, "0");
+        const year = currentDate.getFullYear();
+        const month = String(currentDate.getMonth() + 1).padStart(2, "0");
+        const day = String(currentDate.getDate()).padStart(2, "0");
 
-    setToday(`${year}-${month}-${day}`);
-}, []);
+        setToday(`${year}-${month}-${day}`);
+    }, []);
+
+    // Airport search query
+    const activeQuery =
+        activeAirport === "from"
+            ? fromQuery
+            : activeAirport === "to"
+                ? toQuery
+                : "";
+
+    // Airport autocomplete API
+    useEffect(() => {
+        if (!activeAirport || activeQuery.trim().length < 3) {
+            setAirportSuggestions([]);
+            setAirportLoading(false);
+            return;
+        }
+
+        const controller = new AbortController();
+
+        const timer = setTimeout(async () => {
+            try {
+                setAirportLoading(true);
+
+                const response = await fetch(
+                    `/api/ignav/airports?query=${encodeURIComponent(
+                        activeQuery.trim()
+                    )}`,
+                    {
+                        method: "GET",
+                        signal: controller.signal,
+                        cache: "no-store",
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("Airport search failed");
+                }
+
+                const data = await response.json();
+
+                setAirportSuggestions(
+                    data.success && Array.isArray(data.airports)
+                        ? data.airports
+                        : []
+                );
+            } catch (error) {
+                if (
+                    error instanceof Error &&
+                    error.name !== "AbortError"
+                ) {
+                    console.error("Airport search error:", error);
+                    setAirportSuggestions([]);
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setAirportLoading(false);
+                }
+            }
+        }, 300);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [activeQuery, activeAirport]);
+
+    // Passenger count
     const totalTravelers = adults + children + infants;
 
     const normalizedFrom = from.trim().toUpperCase();
@@ -79,6 +180,7 @@ useEffect(() => {
     const validAirportCode = (code: string) =>
         /^[A-Z]{3}$/.test(code);
 
+    // Change trip type
     const handleTripChange = (type: TripType) => {
         setTripType(type);
 
@@ -87,27 +189,59 @@ useEffect(() => {
         }
     };
 
-    const swapLocations = () => {
-        setFrom(to);
-        setTo(from);
-    };
-
+    // Update airport input
     const updateAirport = (
         type: "from" | "to",
         value: string
     ) => {
-        const formatted = value
-            .toUpperCase()
-            .replace(/[^A-Z]/g, "")
-            .slice(0, 3);
-
         if (type === "from") {
-            setFrom(formatted);
+            setFromQuery(value);
+            setFrom("");
         } else {
-            setTo(formatted);
+            setToQuery(value);
+            setTo("");
         }
+
+        setAirportSuggestions([]);
+        setActiveAirport(type);
     };
 
+    // Select airport suggestion
+    const selectAirport = (
+        type: "from" | "to",
+        airport: Airport
+    ) => {
+        if (type === "from") {
+            setFrom(airport.code.toUpperCase());
+            setFromQuery(`${airport.city} (${airport.code})`);
+        } else {
+            setTo(airport.code.toUpperCase());
+            setToQuery(`${airport.city} (${airport.code})`);
+        }
+
+        setAirportSuggestions([]);
+        setActiveAirport(null);
+    };
+
+    // Swap airports
+    const swapLocations = () => {
+        const previousFrom = from;
+        const previousTo = to;
+
+        const previousFromQuery = fromQuery;
+        const previousToQuery = toQuery;
+
+        setFrom(previousTo);
+        setTo(previousFrom);
+
+        setFromQuery(previousToQuery);
+        setToQuery(previousFromQuery);
+
+        setAirportSuggestions([]);
+        setActiveAirport(null);
+    };
+
+    // Departure date
     const handleDepartureChange = (value: string) => {
         setDeparture(value);
 
@@ -116,6 +250,7 @@ useEffect(() => {
         }
     };
 
+    // Search validation
     const isSearchDisabled =
         !today ||
         !validAirportCode(normalizedFrom) ||
@@ -128,6 +263,7 @@ useEffect(() => {
         (tripType === "roundtrip" &&
             (!returnDate || returnDate < departure));
 
+    // Flight search
     const handleSearch = () => {
         if (isSearchDisabled) return;
 
@@ -160,16 +296,19 @@ useEffect(() => {
 
         setMobileDrawerOpen(false);
         setTravelersOpen(false);
+        setActiveAirport(null);
 
         router.push(`/ignav-results?${params.toString()}`);
     };
 
+    // Common styles
     const inputClass =
         "h-[54px] w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 outline-none transition-all duration-200 hover:border-primary focus:border-primary focus:ring-4 focus:ring-primary/10";
 
     const fieldLabel =
         "mb-2 block truncate text-[10px] font-bold uppercase tracking-[0.09em] text-slate-500 sm:text-[11px]";
 
+    // Passenger types
     const passengerTypes = [
         {
             label: "Adults",
@@ -194,6 +333,7 @@ useEffect(() => {
         },
     ];
 
+    // Travelers and class panel
     const travelerPanel = (
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
             {passengerTypes.map((item) => (
@@ -205,6 +345,7 @@ useEffect(() => {
                         <p className="text-sm font-semibold text-slate-800">
                             {item.label}
                         </p>
+
                         <p className="text-xs text-slate-500">
                             {item.sub}
                         </p>
@@ -247,9 +388,7 @@ useEffect(() => {
 
                 <select
                     value={travelClass}
-                    onChange={(e) =>
-                        setTravelClass(e.target.value)
-                    }
+                    onChange={(e) => setTravelClass(e.target.value)}
                     className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10"
                 >
                     <option>Economy</option>
@@ -270,40 +409,103 @@ useEffect(() => {
         </div>
     );
 
+    // Airport autocomplete input
     const airportInput = (
         type: "from" | "to",
-        label: string,
-        value: string
-    ) => (
-        <div className="min-w-0">
-            <label className={fieldLabel}>
-                {label}
-            </label>
+        label: string
+    ) => {
+        const value =
+            type === "from" ? fromQuery : toQuery;
 
-            <div className="relative">
-                <Plane className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+        const isActive = activeAirport === type;
 
-                <input
-                    type="text"
-                    value={value}
-                    onChange={(e) =>
-                        updateAirport(type, e.target.value)
-                    }
-                    placeholder="e.g. DEL"
-                    maxLength={3}
-                    autoComplete="off"
-                    spellCheck={false}
-                    aria-label={label}
-                    className={`${inputClass} pl-10 uppercase tracking-wider`}
-                />
+        return (
+            <div className="relative min-w-0">
+                <label className={fieldLabel}>
+                    {label}
+                </label>
+
+                <div className="relative">
+                    <Plane className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-primary" />
+
+                    <input
+                        type="text"
+                        value={value}
+                        onChange={(e) =>
+                            updateAirport(type, e.target.value)
+                        }
+                        onFocus={() => setActiveAirport(type)}
+                        placeholder="Enter city or airport"
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-label={label}
+                        aria-expanded={isActive && value.length >= 3}
+                        className={`${inputClass} pl-10`}
+                    />
+
+                    {isActive && value.trim().length >= 3 && (
+                        <div className="absolute left-0 right-0 top-full z-[200] mt-2 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+
+                            {airportLoading && (
+                                <div className="flex items-center gap-2 p-3 text-sm text-slate-500">
+                                    <Loader2 className="h-4 w-4 animate-spin" />
+                                    Searching airports...
+                                </div>
+                            )}
+
+                            {!airportLoading &&
+                                airportSuggestions.length === 0 && (
+                                    <p className="p-3 text-sm text-slate-500">
+                                        No airports found.
+                                    </p>
+                                )}
+
+                            {!airportLoading &&
+                                airportSuggestions.map((airport) => (
+                                    <button
+                                        key={`${airport.code}-${airport.name}`}
+                                        type="button"
+                                        onMouseDown={(e) =>
+                                            e.preventDefault()
+                                        }
+                                        onClick={() =>
+                                            selectAirport(type, airport)
+                                        }
+                                        className="flex w-full items-center justify-between gap-3 rounded-lg p-3 text-left transition hover:bg-slate-50"
+                                    >
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                                                <MapPin size={17} />
+                                            </div>
+
+                                            <div className="min-w-0">
+                                                <p className="truncate text-sm font-semibold text-slate-800">
+                                                    {airport.city}
+                                                </p>
+
+                                                <p className="truncate text-xs text-slate-500">
+                                                    {airport.name}, {airport.country}
+                                                </p>
+                                            </div>
+                                        </div>
+
+                                        <span className="shrink-0 rounded-md bg-primary/10 px-2.5 py-1.5 text-sm font-bold text-primary">
+                                            {airport.code}
+                                        </span>
+                                    </button>
+                                ))}
+                        </div>
+                    )}
+                </div>
+
+                <p className="mt-1 text-[10px] text-slate-400">
+                    Type at least 3 characters to search airports
+                </p>
             </div>
+        );
+    };
 
-           <p className="mt-1 text-[10px] text-slate-400">
-    Enter 3-letter airport code
-</p>
-        </div>
-    );
-
+    // Date input
     const dateInput = (
         type: "departure" | "return"
     ) => {
@@ -334,6 +536,7 @@ useEffect(() => {
         );
     };
 
+    // Trip type selector
     const tripTypeSelector = (
         <div className="inline-flex rounded-full border border-slate-200 bg-slate-100 p-1">
             <button
@@ -364,6 +567,7 @@ useEffect(() => {
         </div>
     );
 
+    // Direct flight checkbox
     const directFlightCheckbox = (
         <label className="flex cursor-pointer items-center gap-3 rounded-full border border-slate-200 bg-white px-3 py-2.5 transition-colors hover:border-primary sm:px-4">
             <span className="text-xs font-medium text-slate-700">
@@ -373,14 +577,13 @@ useEffect(() => {
             <input
                 type="checkbox"
                 checked={directFlights}
-                onChange={(e) =>
-                    setDirectFlights(e.target.checked)
-                }
+                onChange={(e) => setDirectFlights(e.target.checked)}
                 className="h-4 w-4 accent-primary"
             />
         </label>
     );
 
+    // Travelers selector
     const travelerSelector = (
         <div className="relative z-50 min-w-0">
             <label className={fieldLabel}>
@@ -389,16 +592,11 @@ useEffect(() => {
 
             <button
                 type="button"
-                onClick={() =>
-                    setTravelersOpen(!travelersOpen)
-                }
+                onClick={() => setTravelersOpen(!travelersOpen)}
                 aria-expanded={travelersOpen}
                 className={`${inputClass} flex items-center gap-2 text-left`}
             >
-                <Users
-                    size={17}
-                    className="shrink-0 text-primary"
-                />
+                <Users size={17} className="shrink-0 text-primary" />
 
                 <span className="min-w-0 flex-1 truncate">
                     {totalTravelers} Travelers, {travelClass}
@@ -429,6 +627,7 @@ useEffect(() => {
         </div>
     );
 
+    // Search button
     const searchButton = (
         <button
             type="button"
@@ -444,7 +643,7 @@ useEffect(() => {
     return (
         <section
             id="flight-search"
-            className="relative  bottom-20 w-full px-0 py-4 sm:py-5"
+            className="relative bottom-20 w-full px-0 py-4 sm:py-5"
         >
             <div className="mx-auto w-full">
 
@@ -480,6 +679,8 @@ useEffect(() => {
 
                         if (!open) {
                             setTravelersOpen(false);
+                            setActiveAirport(null);
+                            setAirportSuggestions([]);
                         }
                     }}
                 >
@@ -513,7 +714,7 @@ useEffect(() => {
                                 {tripTypeSelector}
                             </div>
 
-                            {airportInput("from", "From", from)}
+                            {airportInput("from", "From")}
 
                             <div className="-my-2 flex justify-center">
                                 <button
@@ -526,7 +727,7 @@ useEffect(() => {
                                 </button>
                             </div>
 
-                            {airportInput("to", "To", to)}
+                            {airportInput("to", "To")}
 
                             {dateInput("departure")}
 
@@ -557,51 +758,53 @@ useEffect(() => {
                     </DrawerContent>
                 </Drawer>
 
-    {/* Desktop Search Form */}
-<div className="relative z-30 hidden rounded-[22px] border border-slate-200 bg-white p-4 shadow-[0_12px_45px_rgba(15,23,42,0.10)] sm:p-5 lg:block  ">
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        {tripTypeSelector}
-        {directFlightCheckbox}
-    </div>
+                {/* Desktop Search Form */}
+                <div className="relative z-30 hidden rounded-[22px] border border-slate-200 bg-white p-4 shadow-[0_12px_45px_rgba(15,23,42,0.10)] sm:p-5 lg:block">
 
-    <div
-        className={`relative z-30 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:gap-3 ${
-            tripType === "roundtrip"
-                ? "lg:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,0.95fr)_minmax(0,1.2fr)_150px]"
-                : "lg:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.2fr)_150px]"
-        }`}
-    >
-        {airportInput("from", "From", from)}
+                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                        {tripTypeSelector}
+                        {directFlightCheckbox}
+                    </div>
 
-        {/* Swap Button */}
-        <div className="flex justify-center pt-[30px]">
-            <button
-                type="button"
-                onClick={swapLocations}
-                aria-label="Swap departure and destination"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary shadow-sm transition-all duration-300 hover:rotate-180 hover:border-primary hover:bg-primary hover:text-primary-foreground"
-            >
-                <ArrowLeftRight size={17} />
-            </button>
-        </div>
+                    <div
+                        className={`relative z-30 grid grid-cols-1 items-start gap-3 sm:grid-cols-2 lg:gap-3 ${
+                            tripType === "roundtrip"
+                                ? "lg:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,0.95fr)_minmax(0,1.2fr)_150px]"
+                                : "lg:grid-cols-[minmax(0,1fr)_40px_minmax(0,1fr)_minmax(0,0.95fr)_minmax(0,1.2fr)_150px]"
+                        }`}
+                    >
+                        {airportInput("from", "From")}
 
-        {airportInput("to", "To", to)}
+                        {/* Swap Button */}
+                        <div className="flex justify-center pt-[30px]">
+                            <button
+                                type="button"
+                                onClick={swapLocations}
+                                aria-label="Swap departure and destination"
+                                className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/30 bg-primary/10 text-primary shadow-sm transition-all duration-300 hover:rotate-180 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                            >
+                                <ArrowLeftRight size={17} />
+                            </button>
+                        </div>
 
-        {dateInput("departure")}
+                        {airportInput("to", "To")}
 
-        {tripType === "roundtrip" && dateInput("return")}
+                        {dateInput("departure")}
 
-        {travelerSelector}
+                        {tripType === "roundtrip" &&
+                            dateInput("return")}
 
-        {/* Search Button */}
-        <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-            <label className={`${fieldLabel} invisible`}>
-                Search
-            </label>
-            {searchButton}
-        </div>
-    </div>
-</div>
+                        {travelerSelector}
+
+                        {/* Search Button */}
+                        <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                            <label className={`${fieldLabel} invisible`}>
+                                Search
+                            </label>
+                            {searchButton}
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     );

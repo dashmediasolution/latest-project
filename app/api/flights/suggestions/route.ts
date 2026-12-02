@@ -1,12 +1,19 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import {
+    NextRequest,
+    NextResponse,
+    connection,
+} from "next/server";
 
- 
 const DUFFEL_API = "https://api.duffel.com";
 
 export async function GET(request: NextRequest) {
+    await connection();
+
     try {
-        const query = request.nextUrl.searchParams.get("query")?.trim();
+        const query = request.nextUrl.searchParams
+            .get("query")
+            ?.trim();
 
         if (!query || query.length < 2) {
             return NextResponse.json({
@@ -47,7 +54,9 @@ export async function GET(request: NextRequest) {
                 {
                     success: false,
                     airports: [],
-                    error: result.errors?.[0]?.message || "Duffel API request failed.",
+                    error:
+                        result.errors?.[0]?.message ||
+                        "Duffel API request failed.",
                 },
                 { status: response.status }
             );
@@ -66,6 +75,7 @@ export async function GET(request: NextRequest) {
             success: true,
             airports,
         });
+
     } catch (error) {
         console.error("Airport suggestions error:", error);
 

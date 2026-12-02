@@ -1,7 +1,13 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import {
+    NextRequest,
+    NextResponse,
+    connection,
+} from "next/server";
 
 export async function GET(request: NextRequest) {
+    await connection();
+
     try {
         const apiKey = process.env.IGNAV_API_KEY;
 
@@ -12,10 +18,15 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        const query = request.nextUrl.searchParams.get("query")?.trim();
+        const query = request.nextUrl.searchParams
+            .get("query")
+            ?.trim();
 
         if (!query || query.length < 2) {
-            return NextResponse.json({ airports: [] });
+            return NextResponse.json({
+                success: true,
+                airports: [],
+            });
         }
 
         const url = new URL("https://ignav.com/api/airports");
@@ -24,6 +35,7 @@ export async function GET(request: NextRequest) {
         url.searchParams.set("limit", "10");
 
         const response = await fetch(url.toString(), {
+            method: "GET",
             headers: {
                 "X-Api-Key": apiKey,
             },
@@ -36,7 +48,10 @@ export async function GET(request: NextRequest) {
             return NextResponse.json(
                 {
                     success: false,
-                    error: data.message || data.error || "Airport search failed",
+                    error:
+                        data.message ||
+                        data.error ||
+                        "Airport search failed",
                 },
                 { status: response.status }
             );
@@ -51,7 +66,10 @@ export async function GET(request: NextRequest) {
         console.error("Ignav airport error:", error);
 
         return NextResponse.json(
-            { success: false, error: "Airport search failed" },
+            {
+                success: false,
+                error: "Airport search failed",
+            },
             { status: 500 }
         );
     }

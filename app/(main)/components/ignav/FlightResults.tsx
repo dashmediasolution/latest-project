@@ -1,7 +1,13 @@
 
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+    Suspense,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
     SlidersHorizontal,
@@ -1243,7 +1249,7 @@ function FlightSkeleton() {
 /* MAIN FLIGHT RESULTS PAGE                                                   */
 /* -------------------------------------------------------------------------- */
 
-export default function FlightResultsPage() {
+function FlightResultsContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const query = searchParams.toString();
@@ -1769,5 +1775,14 @@ export default function FlightResultsPage() {
                 )}
             </div>
         </main>
+    );
+}
+
+// Suspense boundary is required because FlightResultsContent uses useSearchParams().
+export default function FlightResultsPage() {
+    return (
+        <Suspense fallback={<FlightSkeleton />}>
+            <FlightResultsContent />
+        </Suspense>
     );
 }
